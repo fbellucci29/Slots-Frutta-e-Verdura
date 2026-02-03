@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quale estratto bevo oggi?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        
+        .roulette-container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .slots-container {
+            display: flex;
+            gap: 20px;
+            background: linear-gradient(to bottom, #f0f0f0, #e0e0e0);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .slot-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slot-label {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #333;
+            text-transform: uppercase;
+        }
+        
+        .slot {
+            width: 150px;
+            height: 180px;
+            overflow: hidden;
+            background: white;
+            border: 5px solid #333;
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .slot-inner {
+            position: absolute;
+            width: 100%;
+            transition: none;
+        }
+        
+        .slot-item {
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            background: white;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .slot-name {
+            font-size: 0.9em;
+            margin-top: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .lever-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .lever {
+            width: 80px;
+            height: 200px;
+            background: linear-gradient(to right, #c0392b, #e74c3c);
+            border-radius: 40px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+        }
+        
+        .lever:hover:not(.disabled) {
+            transform: scale(1.05);
+        }
+        
+        .lever.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .lever-ball {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at 30% 30%, #e74c3c, #c0392b);
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            left: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            transition: top 0.3s;
+        }
+        
+        .lever.pulled .lever-ball {
+            top: 120px;
+        }
+        
+        .lever-text {
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .result {
+            font-size: 1.3em;
+            color: #2c3e50;
+            font-weight: bold;
+            text-align: center;
+            min-height: 60px;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎰 Quale estratto bevo oggi? 🥤</h1>
+    
+    <div class="roulette-container">
+        <div class="left-section">
+            <div class="slots-container">
+                <div class="slot-wrapper">
+                    <div class="slot-label">Frutta</div>
+                    <div class="slot" id="slot1">
+                        <div class="slot-inner" id="inner1"></div>
+                    </div>
+                </div>
+                <div class="slot-wrapper">
+                    <div class="slot-label">Verdura</div>
+                    <div class="slot" id="slot2">
+                        <div class="slot-inner" id="inner2"></div>
+                    </div>
+                </div>
+                <div class="slot-wrapper">
+                    <div class="slot-label">Extra</div>
+                    <div class="slot" id="slot3">
+                        <div class="slot-inner" id="inner3"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result" id="result">Premi la leva per scoprire il tuo estratto!</div>
+        </div>
+        
+        <div class="lever-container">
+            <div class="lever" id="lever" onclick="spin()">
+                <div class="lever-ball"></div>
+            </div>
+            <div class="lever-text">GIRA!</div>
+        </div>
+    </div>
+
+    <script>
+        const fruits = [
+            'Arancia', 'Avocado', 'Banana', 'Cachi', 'Kiwi', 'Limone', 'Mandarino',
+            'Mela', 'Melagrana', 'Pera', 'Pompelmo'
+        ];
+        
+        const vegetables = [
+            'Barbabietola', 'Bietola', 'Broccolo', 'Carota', 'Cavolo nero',
+            'Finocchio', 'Ravanello', 'Sedano', 'Spinaci'
+        ];
+        
+        const extras = [
+            'Zenzero', 'Limone', 'Lime', 'Erba di grano', 'Prezzemolo', 'Menta'
+        ];
+        
+        const slotItems = [fruits, vegetables, extras];
+        let isSpinning = false;
+        
+        function initSlots() {
+            for (let i = 1; i <= 3; i++) {
+                const inner = document.getElementById(`inner${i}`);
+                const items = slotItems[i - 1];
+                let html = '';
+                // Genero 300 elementi per permettere moltissimi giri
+                for (let j = 0; j < 300; j++) {
+                    const item = items[j % items.length];
+                    html += `<div class="slot-item"><div class="slot-name">${item}</div></div>`;
+                }
+                inner.innerHTML = html;
+                inner.style.top = '0px';
+            }
+        }
+        
+        function spin() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            const lever = document.getElementById('lever');
+            const result = document.getElementById('result');
+            
+            lever.classList.add('pulled', 'disabled');
+            result.textContent = 'In rotazione...';
+            
+            setTimeout(() => {
+                lever.classList.remove('pulled');
+            }, 300);
+            
+            const results = [];
+            
+            for (let i = 1; i <= 3; i++) {
+                const inner = document.getElementById(`inner${i}`);
+                const items = slotItems[i - 1];
+                
+                // Get current position
+                const currentTop = parseInt(inner.style.top) || 0;
+                
+                const randomSpins = 20 + Math.floor(Math.random() * 30);
+                const finalPosition = currentTop - (randomSpins * 180);
+                
+                inner.style.transition = 'top 8s cubic-bezier(0.25, 0.1, 0.25, 1)';
+                inner.style.top = finalPosition + 'px';
+                
+                const finalIndex = Math.abs(Math.floor(finalPosition / 180)) % items.length;
+                results.push(items[finalIndex]);
+            }
+            
+            setTimeout(() => {
+                result.innerHTML = `Oggi prova:<br><strong>${results[0]} + ${results[1]} + ${results[2]}</strong>`;
+                
+                setTimeout(() => {
+                    lever.classList.remove('disabled');
+                    isSpinning = false;
+                }, 2000);
+            }, 8000);
+        }
+        
+        initSlots();
+    </script>
+</body>
+</html>
